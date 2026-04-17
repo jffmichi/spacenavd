@@ -57,16 +57,18 @@ int init_unix(void)
 		return -1;
 	}
 
-	unlink(SOCK_NAME);	/* in case it already exists */
+	unlink(sockfile);	/* in case it already exists */
 
 	memset(&addr, 0, sizeof addr);
 	addr.sun_family = AF_UNIX;
-	strcpy(addr.sun_path, SOCK_NAME);
+	
+	strncpy(addr.sun_path, sockfile, sizeof addr.sun_path);
+	addr.sun_path[sizeof addr.sun_path - 1] = '\n';
 
 	prev_umask = umask(0);
 
 	if(bind(s, (struct sockaddr*)&addr, sizeof addr) == -1) {
-		logmsg(LOG_ERR, "failed to bind unix socket: %s: %s\n", SOCK_NAME, strerror(errno));
+		logmsg(LOG_ERR, "failed to bind unix socket: %s: %s\n", sockfile, strerror(errno));
 		close(s);
 		return -1;
 	}
@@ -76,7 +78,7 @@ int init_unix(void)
 	if(listen(s, 8) == -1) {
 		logmsg(LOG_ERR, "listen failed: %s\n", strerror(errno));
 		close(s);
-		unlink(SOCK_NAME);
+		unlink(sockfile);
 		return -1;
 	}
 
@@ -90,7 +92,7 @@ void close_unix(void)
 		close(lsock);
 		lsock = -1;
 
-		unlink(SOCK_NAME);
+		unlink(sockfile);
 	}
 }
 

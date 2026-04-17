@@ -27,7 +27,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #define DEF_LOGFILE		"/var/log/spnavd.log"
 #define DEF_PIDFILE		"/var/run/spnavd.pid"
 
-#define SOCK_NAME	"/var/run/spnav.sock"
+#define DEF_SOCKFILE	"/var/run/spnav.sock"
 #define SYSLOG_ID	"spnavd"
 
 /* Multiple devices support */
@@ -54,6 +54,7 @@ extern struct cfg cfg, prev_cfg;
 /* defined in spnavd.c */
 extern int verbose;
 extern char *cfgfile;
+extern char *sockfile;
 
 
 void cfg_changed(void);

@@ -53,6 +53,7 @@ int verbose;
 char *cfgfile = DEF_CFGFILE;
 static char *logfile = DEF_LOGFILE;
 static char *pidfile = DEF_PIDFILE;
+char *sockfile = DEF_SOCKFILE;
 static int pfd[2];
 
 int main(int argc, char **argv)
@@ -106,6 +107,14 @@ opt_pidfile:		if(!argv[++i]) {
 						return 1;
 					}
 					pidfile = argv[i];
+					break;
+					
+				case 's':
+					if(!argv[++i]) {
+						fprintf(stderr, "%s should be followed by the sockfile name", argv[i - 1]);
+						return 1;
+					}
+					sockfile = argv[i];
 					break;
 
 				case 'V':
@@ -407,7 +416,9 @@ static int find_running_daemon(void)
 	}
 	memset(&addr, 0, sizeof addr);
 	addr.sun_family = AF_UNIX;
-	strncpy(addr.sun_path, SOCK_NAME, sizeof addr.sun_path);
+
+	strncpy(addr.sun_path, sockfile, sizeof addr.sun_path);
+	addr.sun_path[sizeof addr.sun_path - 1] = '\0';
 
 	if(connect(s, (struct sockaddr*)&addr, sizeof addr) == -1) {
 		close(s);
